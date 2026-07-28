@@ -1,0 +1,85 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 聊天帖子主表
+model ChatPost {
+  id            String        @id @default(uuid())
+  imageUrl      String        // 图片URL(本地存储路径)
+  description   String?       // 用户描述,如"评评理"
+  background    String?       // 聊天背景信息
+  ocrText       String?       // AI识别的文本内容
+  aiEvaluation  String?       // AI评价内容
+  personaId     String?       // 使用的AI人设ID
+  personaName   String?       // 使用的AI人设名称
+  status        String        @default("pending") // pending, processing, completed, failed
+  likes         Int           @default(0)
+  shares        Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  comments      Comment[]
+  interactions  Interaction[]
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+// AI人设配置表
+model AIPersona {
+  id           String     @id @default(uuid())
+  name         String     // 人设名称,如"毒舌评委"
+  description  String?    // 人设描述
+  personality  String     // 性格特征描述
+  systemPrompt String     // 系统提示词
+  avatarUrl    String?    // 头像URL
+  avatarEmoji  String?    // 表情符号作为头像
+  isActive     Boolean    @default(true)
+  isDefault    Boolean    @default(false) // 是否为预设人设
+  sort         Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([isActive])
+}
+
+// 评论表
+model Comment {
+  id           String    @id @default(uuid())
+  content      String    // 评论内容
+  authorType   String    // AI 或 USER
+  authorName   String    @default("匿名用户") // 作者名称
+  authorAvatar String?   // 作者头像
+  likes        Int       @default(0)
+  postId       String    // 帖子外键
+  post         ChatPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parentId     String?   // 父评论ID(用于嵌套回复)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  replies      Comment[] @relation("CommentReplies")
+  parent       Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([parentId])
+  @@index([createdAt])
+}
+
+// 互动记录表
+model Interaction {
+  id        String    @id @default(uuid())
+  postId    String    // 帖子ID
+  post      ChatPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String    @default("anonymous") // 用户ID(简化版用匿名)
+  type      String    // like, share, view
+  createdAt DateTime  @default(now())
+
+  @@index([postId])
+  @@index([type])
+}

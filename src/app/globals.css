@@ -1,6 +1,103 @@
 @import "tailwindcss";
 
 :root {
+  --background: #fafafa;
+  --foreground: #171717;
+  --primary: #ff2442;
+  --primary-light: #ff6b81;
+  --secondary: #fff5f5;
+  --card-bg: #ffffff;
+  --border: #e8e8e8;
+  --text-muted: #999;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-secondary: var(--secondary);
+  --color-card-bg: var(--card-bg);
+  --color-border: var(--border);
+  --color-text-muted: var(--text-muted);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* 小红书风格的卡片 */
+.xhs-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.xhs-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* 渐变按钮 */
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  color: white;
+  border-radius: 24px;
+  padding: 12px 32px;
+  font-weight: 600;
+  transition: opacity 0.2s, transform 0.2s;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 加载动画 */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* 评论区样式 */
+.comment-bubble {
+  background: #f5f5f5;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.ai-comment {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+  border: 1px solid #ffd0d0;
+}
+
+/* 评价卡片 */
+.evaluation-card {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+  border: 2px solid #ff2442;
+  border-radius: 16px;
+  padding: 24px;
+}
+@import "tailwindcss";
+
+:root {
   --background: #ffffff;
   --foreground: #171717;
 }
