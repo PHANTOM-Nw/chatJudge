@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { analyzeChatImage, generateMockComments } from '@/lib/bailian';
+import { analyzeChatImage } from '@/lib/bailian';
 
 export async function POST(request: NextRequest) {
   try {
@@ -56,18 +56,6 @@ export async function POST(request: NextRequest) {
         personality: persona.personality,
       }, description, background);
 
-      // 生成模拟评论
-      const mockComments = await generateMockComments(
-        result.evaluation,
-        {
-          id: persona.id,
-          name: persona.name,
-          systemPrompt: persona.systemPrompt,
-          personality: persona.personality,
-        },
-        3
-      );
-
       // 更新帖子
       const updatedPost = await prisma.chatPost.update({
         where: { id: post.id },
@@ -77,19 +65,6 @@ export async function POST(request: NextRequest) {
           status: 'completed',
         },
       });
-
-      // 创建AI评论
-      for (const commentText of mockComments) {
-        await prisma.comment.create({
-          data: {
-            postId: post.id,
-            content: commentText,
-            authorType: 'AI',
-            authorName: persona.name,
-            authorAvatar: persona.avatarEmoji || '🤖',
-          },
-        });
-      }
 
       return NextResponse.json({
         postId: post.id,
